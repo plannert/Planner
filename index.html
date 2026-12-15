@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Descomplica">
-<meta name="theme-color" content="#2B7A78">
+<meta name="theme-color" content="#6C63C7">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{--bg:#F1F6F4;--card:#FFFFFF;--ink:#1B2A31;--mut:#5C6F78;--pri:#2B7A78;--pri2:#D9EEEB;--onpri:#FFFFFF;--sun:#F2B33D;--sun2:#FFF1CF;--plum:#6A58A6;--plum2:#ECE8F7;--line:#DAE4E1;--bad:#BE4B48;
+:root{--bg:#F6F1FB;--card:#FFFFFF;--ink:#2B2A3D;--mut:#6B6884;--pri:#6C63C7;--pri2:#E6E2FA;--onpri:#FFFFFF;--sun:#F2B33D;--sun2:#FFF1CF;--plum:#6A58A6;--plum2:#ECE8F7;--line:#DAE4E1;--bad:#BE4B48;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121C20;--card:#1B2A30;--ink:#E8F1F0;--mut:#9DB1B8;--pri:#5CC1BC;--pri2:#21413F;--onpri:#0E1A1C;--sun:#F2B33D;--sun2:#3A3014;--plum:#B3A5EA;--plum2:#2B2745;--line:#2B3C42;--bad:#F08A86}}
 :root[data-theme="dark"]{--bg:#121C20;--card:#1B2A30;--ink:#E8F1F0;--mut:#9DB1B8;--pri:#5CC1BC;--pri2:#21413F;--onpri:#0E1A1C;--sun:#F2B33D;--sun2:#3A3014;--plum:#B3A5EA;--plum2:#2B2745;--line:#2B3C42;--bad:#F08A86}
@@ -72,6 +72,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sw{width:36px;height:36px;border-radius:50%;border:3px solid transparent;padding:0}
 .sw.on{border-color:var(--ink)}
 .stripe{width:6px;align-self:stretch;border-radius:6px;flex:none}
+body{background-image:linear-gradient(180deg,var(--pri2),transparent 280px);background-repeat:no-repeat}
+.focus{background:linear-gradient(135deg,#8378D8,#5E9BD8)}
+.day{aspect-ratio:auto;min-height:76px;justify-content:flex-start;gap:2px;padding:4px 2px}
+.day b{font-size:14px}
+.day.sel{background:var(--pri2);border-color:var(--pri);color:var(--ink)}
+.pl{display:block;width:100%;font-size:10px;line-height:1.3;border-radius:6px;padding:1px 3px;color:#2B2A3D;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}
+.more{font-size:10px;color:var(--mut)}
+.grid .card:nth-child(1){background:color-mix(in srgb,#F6A6B8 35%,var(--card))}
+.grid .card:nth-child(2){background:color-mix(in srgb,#A9C8F5 40%,var(--card))}
+.grid .card:nth-child(3){background:color-mix(in srgb,#F9DC8B 40%,var(--card))}
+.grid .card:nth-child(4){background:color-mix(in srgb,#B7E0A3 40%,var(--card))}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1D1B2B;--card:#27243A;--ink:#EEEAFB;--mut:#B3AEC9;--pri:#A99CF5;--pri2:#383356;--onpri:#1D1B2B;--line:#3A3652}.focus{background:linear-gradient(135deg,#5B50B8,#3F73B0);color:#fff}}
 .tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
 .tabs button{flex:1;background:none;border:0;padding:8px 0;font-size:12px;color:var(--mut);border-radius:12px}
 .tabs button span{display:block;font-size:22px}
@@ -88,6 +100,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <nav class="tabs">
 <button data-a="tab" data-v="hoje"><span>🎯</span>Hoje</button>
 <button data-a="tab" data-v="agenda"><span>📅</span>Agenda</button>
+<button data-a="tab" data-v="semana"><span>🗓️</span>Semana</button>
 <button data-a="tab" data-v="dinheiro"><span>💰</span>Dinheiro</button>
 <button data-a="tab" data-v="conquistas"><span>🌟</span>Conquistas</button>
 </nav>
@@ -143,7 +156,21 @@ function hoje(){
 }
 
 /* AGENDA */
-const COLS=['#2B7A78','#E0674F','#F2B33D','#6A58A6','#3E7CC4','#D2578A','#5C9B3A'];
+const COLS=['#A8DADC','#F7B6A6','#F9DC8B','#C9B8F0','#A9C8F5','#F4B4D0','#B7E0A3'];
+const cc=c=>COLS.includes(c)?c:COLS[0];
+function semana(){
+  ui.wk=ui.wk||0;
+  const n=new Date(),s=new Date(n.getFullYear(),n.getMonth(),n.getDate()-n.getDay()+ui.wk*7);
+  const days=[0,1,2,3,4,5,6].map(i=>new Date(s.getFullYear(),s.getMonth(),s.getDate()+i)),ks=days.map(d=>iso(d));
+  const all=S.events.filter(e=>ks.includes(e.d)),fin=all.filter(e=>e.done).length;
+  const f=d=>d.toLocaleDateString('pt-BR',{day:'numeric',month:'short'});
+  let out=`<div class="row" style="margin-top:6px"><button class="btn alt sm" data-a="wk" data-v="-1" aria-label="Semana anterior">‹</button><b class="grow" style="text-align:center">${f(days[0])} a ${f(days[6])}</b><button class="btn alt sm" data-a="wk" data-v="1" aria-label="Próxima semana">›</button></div><div class="card"><b>${fin} de ${all.length}</b> <span class="mut sm">concluídos nesta semana</span>${all.length?`<div class="bar"><i style="width:${fin/all.length*100}%"></i></div>`:''}</div><button class="btn alt sm" data-a="wkhoje">Esta semana</button>`;
+  days.forEach((d,i)=>{const k=ks[i],ev=S.events.filter(e=>e.d===k).sort((a,b)=>(a.h||'').localeCompare(b.h||''));
+    out+=`<div class="row" style="margin-top:14px"><h2 class="grow" style="margin:0;text-transform:capitalize">${d.toLocaleDateString('pt-BR',{weekday:'long'})} <span class="mut sm">${f(d)}</span>${k===iso()?' <span class="tag">hoje</span>':''}</h2><button class="btn alt sm" data-a="dayadd" data-v="${k}">+ Adicionar</button></div>`;
+    out+=ev.length?ev.map(e=>`<div class="card row ${e.done?'done':''}"><button class="chk ${e.done?'on':''}" data-a="edone" data-id="${e.id}" aria-label="Concluir">✓</button><span class="stripe" style="background:${cc(e.c)}"></span><div class="grow"><b>${esc(e.t)}</b><div class="sm mut">${e.h?esc(e.h):'O dia todo'}</div></div></div>`).join(''):'<div class="sm mut" style="padding:4px 2px">Dia livre</div>';
+  });
+  return out;
+}
 function agenda(){
   const c=ui.cal||(ui.cal={y:new Date().getFullYear(),m:new Date().getMonth()});
   if(!ui.sel)ui.sel=iso();
@@ -155,7 +182,7 @@ function agenda(){
   for(let d=1;d<=nd;d++){
     const k=c.y+'-'+String(c.m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
     const ev=S.events.filter(e=>e.d===k);
-    g+=`<button class="day ${k===iso()?'td':''} ${k===ui.sel?'sel':''}" data-a="dsel" data-v="${k}"><b>${d}</b><span class="dots">${ev.slice(0,4).map(e=>`<i style="background:${e.c||COLS[0]}"></i>`).join('')}</span></button>`;
+    g+=`<button class="day ${k===iso()?'td':''} ${k===ui.sel?'sel':''}" data-a="dsel" data-v="${k}"><b>${d}</b>${ev.slice(0,2).map(e=>`<span class="pl" style="background:${cc(e.c)}">${esc(e.t)}</span>`).join('')}${ev.length>2?`<span class="more">+${ev.length-2}</span>`:''}</button>`;
   }
   const day=S.events.filter(e=>e.d===ui.sel).sort((a,b)=>(a.h||'').localeCompare(b.h||''));
   const sd=ui.sel.split('-').reverse().slice(0,2).join('/');
@@ -202,7 +229,7 @@ function conquistas(){
 function render(){
   const keep={};document.querySelectorAll('#main input').forEach(i=>{if(i.value)keep[i.id]=i.value});
   const y=window.scrollY;
-  $('#main').innerHTML={hoje,agenda,dinheiro,conquistas}[ui.tab]();
+  $('#main').innerHTML={hoje,agenda,semana,dinheiro,conquistas}[ui.tab]();
   for(const k in keep){const i=document.getElementById(k);if(i)i.value=keep[k]}
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===ui.tab));
   window.scrollTo(0,y);tick();
@@ -241,6 +268,10 @@ function act(a,d){
     case 'dsel':ui.sel=d.v;break;
     case 'chj':{const n=new Date();ui.cal={y:n.getFullYear(),m:n.getMonth()};ui.sel=iso();break}
     case 'ecol':ui.ecol=+d.v;break;
+    case 'wk':ui.wk=(ui.wk||0)+(+d.v);break;
+    case 'wkhoje':ui.wk=0;break;
+    case 'dayadd':{ui.sel=d.v;const dt=new Date(d.v+'T12:00:00');ui.cal={y:dt.getFullYear(),m:dt.getMonth()};ui.tab='agenda';window.scrollTo(0,0);break}
+    case 'edone':{const e=S.events.find(x=>x.id===d.id);e.done=!e.done;if(e.done)win('Concluiu: '+e.t);break}
     case 'edel':S.events=S.events.filter(e=>e.id!==d.id);break;
     case 'bset':{const v=parseFloat(val('bud').replace(',','.'));if(!(v>0))return toast('Digite um valor maior que zero.');S.budget=v;clr('bud');break}
     case 'xadd':{const v=parseFloat(val('xv').replace(',','.'));if(!(v>0))return toast('Digite o valor do gasto.');S.exp.push({id:uid(),v,n:val('xn'),c:ui.cat,d:iso()});clr('xv');clr('xn');toast(ui.cat==='Impulso'?'Anotado, sem culpa. Reparar já é um passo.':'Gasto registrado.');break}
